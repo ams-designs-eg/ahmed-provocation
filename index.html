@@ -333,7 +333,7 @@ body.muted .mute .mute-off { display: inline; }
     deathRespawn: 0.75,   // ثانية قبل ما ترجع للمستوى
     introTime: 1.15,      // مدة كارت بداية المستوى
     outroTime: 1.35,      // مدة كارت خلصان المستوى
-    showHints: true
+    showHints: false
   };
 
   // ======== ثوابت اللعب ========
@@ -342,96 +342,187 @@ body.muted .mute .mute-off { display: inline; }
   var GRAVITY = 0.75, MAX_FALL = 16, SPEED = 3.6, JUMP_V = 13.6;
   var PW = 26, PH = 34;
   var DOOR_W = 60, DOOR_H = 78;
+  var DEATH_LINES = ['بتحاول تاني…', 'قربت… بس لأ', 'المرة الجاية يمكن', 'الخيانة من الأصحاب', 'إحنا متفقين إنك هتعيد', 'مش هتعرف 😂'];
   var STEP = 1 / 60;
 
   // ======== المستويات ========
   // solids: [type, x, y, w, h]  |  type: ground | block | fall
   var LEVELS = [
     {
-      name: 'المشي الأول',
-      hint: 'الباب قدامك… خد بالك من الأرض',
+      name: 'أول مقلب',
+      hint: '',
       spawn: { x: 40, y: 400 },
       door: { x: 862, y: 392 },
       solids: [
-        ['ground', 0, 470, 280, 90],
-        ['ground', 360, 470, 200, 90],
-        ['ground', 640, 470, 60, 90],
-        ['fall', 700, 470, 90, 20],
-        ['ground', 790, 470, 170, 90],
-        ['block', 190, 372, 90, 22]
+        ['ground', 0, 470, 200, 90],
+        ['fall', 200, 470, 90, 20],
+        ['ground', 290, 470, 120, 90],
+        ['ghost', 410, 380, 110, 22],
+        ['ground', 410, 470, 120, 90],
+        ['ground', 610, 470, 150, 90],
+        ['ground', 760, 470, 200, 90]
       ],
-      spikes: [], ceilings: [], fakeDoors: [], flipZones: []
-    },
-    {
-      name: 'أرض الشوك',
-      hint: 'فيه حاجة مستخبية تحت الأرض',
-      spawn: { x: 40, y: 400 },
-      door: { x: 862, y: 392 },
-      solids: [
-        ['ground', 0, 470, 960, 90],
-        ['block', 330, 380, 100, 22]
-      ],
-      spikes: [
-        { x: 260, w: 54, trigger: [110, 250] },
-        { x: 620, w: 54, trigger: [470, 610] }
-      ],
+      spikes: [{ x: 640, w: 54, trigger: [560, 630], dir: 'up' }],
+      walls: [{ x: 706, w: 24, h: 70, trigger: [650, 700] }],
       ceilings: [], fakeDoors: [], flipZones: []
     },
     {
-      name: 'السقف',
-      hint: 'متقفش تحت الحجر',
-      spawn: { x: 40, y: 400 },
-      door: { x: 862, y: 392 },
+      name: 'الأرض بتخون',
+      hint: '',
+      spawn: { x: 30, y: 400 },
+      door: { x: 878, y: 392 },
+      solids: [
+        ['ground', 0, 470, 150, 90],
+        ['fall', 150, 470, 90, 20],
+        ['ground', 240, 470, 90, 90],
+        ['fall', 330, 470, 90, 20],
+        ['ground', 420, 470, 90, 90],
+        ['ghost', 300, 380, 90, 22],
+        ['fall', 510, 470, 90, 20],
+        ['ground', 600, 470, 120, 90],
+        ['fall', 720, 470, 90, 20],
+        ['ground', 810, 470, 150, 90]
+      ],
+      spikes: [
+        { x: 250, w: 50, trigger: [170, 240], dir: 'up' },
+        { x: 630, w: 50, trigger: [520, 620], dir: 'up' }
+      ],
+      walls: [{ x: 640, w: 24, h: 70, trigger: [600, 640] }],
+      ceilings: [], fakeDoors: [], flipZones: []
+    },
+    {
+      name: 'شوك من كل ناحية',
+      hint: '',
+      spawn: { x: 30, y: 400 },
+      door: { x: 878, y: 392 },
+      solids: [
+        ['ground', 0, 470, 960, 90],
+        ['block', 300, 380, 90, 22],
+        ['block', 600, 380, 90, 22]
+      ],
+      spikes: [
+        { x: 200, w: 54, trigger: [90, 190], dir: 'up' },
+        { x: 470, w: 54, trigger: [360, 460], dir: 'up' },
+        { x: 330, w: 54, trigger: [240, 330], dir: 'down', y: 0 },
+        { x: 760, w: 54, trigger: [660, 750], dir: 'up' },
+        { x: 640, w: 54, trigger: [560, 640], dir: 'down', y: 0 }
+      ],
+      walls: [{ x: 540, w: 24, h: 70, trigger: [480, 540] }],
+      ceilings: [], fakeDoors: [], flipZones: []
+    },
+    {
+      name: 'السقف واقع',
+      hint: '',
+      spawn: { x: 30, y: 400 },
+      door: { x: 878, y: 392 },
       solids: [['ground', 0, 470, 960, 90]],
-      spikes: [],
+      spikes: [{ x: 520, w: 54, trigger: [430, 520], dir: 'up' }],
+      walls: [{ x: 800, w: 24, h: 70, trigger: [740, 800] }],
       ceilings: [
-        { x: 270, w: 140, y: 40, h: 100 },
-        { x: 620, w: 140, y: 40, h: 100 }
+        { x: 180, w: 120, y: 40, h: 100 },
+        { x: 420, w: 120, y: 40, h: 100 },
+        { x: 660, w: 120, y: 40, h: 100 }
       ],
       fakeDoors: [], flipZones: []
     },
     {
-      name: 'الباب الكداب',
-      hint: 'الباب اللي قدامك… مش دايمًا هو',
-      spawn: { x: 40, y: 400 },
-      door: { x: 856, y: 302 },
+      name: 'باب بيختفي',
+      hint: '',
+      spawn: { x: 30, y: 400 },
+      door: { x: 862, y: 302 },
       solids: [
-        ['ground', 0, 470, 610, 90],
-        ['ground', 700, 470, 260, 90],
+        ['ground', 0, 470, 300, 90],
+        ['fall', 300, 470, 90, 20],
+        ['ground', 390, 470, 180, 90],
+        ['ground', 660, 470, 300, 90],
         ['block', 760, 380, 200, 22]
       ],
-      spikes: [], ceilings: [],
-      fakeDoors: [{ x: 430, y: 392 }],
+      spikes: [{ x: 440, w: 54, trigger: [360, 430], dir: 'up' }],
+      walls: [{ x: 560, w: 24, h: 70, trigger: [500, 560] }],
+      ceilings: [],
+      fakeDoors: [
+        { x: 820, y: 392, mode: 'vanish' },
+        { x: 640, y: 392, mode: 'tip' }
+      ],
       flipZones: []
     },
     {
-      name: 'الاتجاهات',
-      hint: 'ركّز في اتجاهاتك',
-      spawn: { x: 40, y: 400 },
-      door: { x: 862, y: 392 },
+      name: 'اتجاهات ملخبطة',
+      hint: '',
+      spawn: { x: 30, y: 400 },
+      door: { x: 878, y: 392 },
       solids: [
-        ['ground', 0, 470, 360, 90],
-        ['ground', 450, 470, 150, 90],
-        ['ground', 690, 470, 270, 90]
+        ['ground', 0, 470, 330, 90],
+        ['fall', 330, 470, 90, 20],
+        ['ground', 420, 470, 120, 90],
+        ['ghost', 460, 370, 100, 22],
+        ['ground', 620, 470, 140, 90],
+        ['ground', 830, 470, 130, 90]
       ],
-      spikes: [], ceilings: [], fakeDoors: [],
-      flipZones: [{ x: 150, w: 70, duration: 130 }]
+      spikes: [
+        { x: 690, w: 54, trigger: [600, 680], dir: 'up' },
+        { x: 460, w: 54, trigger: [380, 450], dir: 'down', y: 0 }
+      ],
+      walls: [{ x: 240, w: 24, h: 70, trigger: [180, 240] }],
+      ceilings: [],
+      moving: [{ x: 470, y: 400, w: 90, h: 18, range: [-160, 0], speed: 1.1 }],
+      fakeDoors: [],
+      flipZones: [
+        { x: 90, w: 60, duration: 110 },
+        { x: 520, w: 60, duration: 90 }
+      ]
     },
     {
-      name: 'الخلطة',
-      hint: 'كل حاجة مع بعض. خد بالك بجد',
-      spawn: { x: 40, y: 400 },
-      door: { x: 880, y: 392 },
-      solids: [
-        ['ground', 0, 470, 240, 90],
-        ['ground', 320, 470, 280, 90],
-        ['fall', 600, 470, 90, 20],
-        ['ground', 690, 470, 270, 90]
+      name: 'حوائط بتطلع',
+      hint: '',
+      spawn: { x: 30, y: 400 },
+      door: { x: 878, y: 392 },
+      solids: [['ground', 0, 470, 960, 90]],
+      spikes: [
+        { x: 260, w: 54, trigger: [170, 250], dir: 'up' },
+        { x: 600, w: 54, trigger: [510, 590], dir: 'up' }
       ],
-      spikes: [],
-      ceilings: [{ x: 430, w: 120, y: 40, h: 100 }],
-      fakeDoors: [{ x: 800, y: 392 }],
-      flipZones: [{ x: 150, w: 60, duration: 110 }]
+      walls: [
+        { x: 180, w: 24, h: 70, trigger: [110, 180] },
+        { x: 430, w: 24, h: 90, trigger: [360, 430] },
+        { x: 720, w: 24, h: 70, trigger: [650, 720] },
+        { x: 810, w: 24, h: 90, trigger: [750, 810] }
+      ],
+      ceilings: [{ x: 520, w: 120, y: 40, h: 100 }],
+      moving: [{ x: 330, y: 400, w: 80, h: 18, range: [-120, 0], speed: 1.2 }],
+      doorRuns: true,
+      fakeDoors: [], flipZones: []
+    },
+    {
+      name: 'الخلطة الكبيرة',
+      hint: '',
+      spawn: { x: 30, y: 400 },
+      door: { x: 892, y: 392 },
+      solids: [
+        ['ground', 0, 470, 170, 90],
+        ['fall', 170, 470, 90, 20],
+        ['ground', 260, 470, 120, 90],
+        ['ghost', 300, 370, 90, 22],
+        ['fall', 380, 470, 90, 20],
+        ['ground', 470, 470, 120, 90],
+        ['ground', 680, 470, 280, 90]
+      ],
+      spikes: [
+        { x: 290, w: 50, trigger: [200, 280], dir: 'up' },
+        { x: 500, w: 50, trigger: [420, 490], dir: 'down', y: 0 },
+        { x: 720, w: 54, trigger: [620, 710], dir: 'up' },
+        { x: 830, w: 54, trigger: [760, 820], dir: 'down', y: 0 }
+      ],
+      walls: [
+        { x: 340, w: 24, h: 70, trigger: [270, 340] },
+        { x: 560, w: 24, h: 90, trigger: [480, 560] },
+        { x: 780, w: 24, h: 70, trigger: [710, 780] }
+      ],
+      ceilings: [{ x: 600, w: 100, y: 40, h: 100 }],
+      moving: [{ x: 620, y: 400, w: 80, h: 18, range: [-140, 0], speed: 1.3 }],
+      doorRuns: true,
+      fakeDoors: [{ x: 850, y: 392, mode: 'tip' }],
+      flipZones: [{ x: 200, w: 60, duration: 90 }]
     }
   ];
 
@@ -586,7 +677,8 @@ body.muted .mute .mute-off { display: inline; }
     hintTimer: 0,
     tick: 0,
     particles: [],
-    solids: [], spikes: [], ceilings: [], fakeDoors: [], flipZones: [],
+    solids: [], spikes: [], walls: [], ceilings: [], fakeDoors: [], flipZones: [],
+    fakeWinDone: false,
     door: { x: 0, y: 0, w: DOOR_W, h: DOOR_H, visible: true },
     player: null,
     camX: 0
@@ -596,10 +688,19 @@ body.muted .mute .mute-off { display: inline; }
     var def = LEVELS[i];
     state.levelIndex = i;
     state.solids = def.solids.map(function (s) {
-      return { type: s[0], x: s[1], y: s[2], w: s[3], h: s[4], solid: true, state: 'idle', t: 0, vy: 0, homeY: s[2] };
+      return { type: s[0], x: s[1], y: s[2], w: s[3], h: s[4], solid: s[0] !== 'ghost', ghost: s[0] === 'ghost', state: 'idle', t: 0, vy: 0, homeY: s[2] };
+    });
+    (def.moving || []).forEach(function (m) {
+      state.solids.push({
+        type: 'block', x: m.x, y: m.y, w: m.w, h: m.h, solid: true, state: 'idle', t: 0, vy: 0, homeY: m.y,
+        moving: { baseX: m.x, min: m.range[0], max: m.range[1], speed: m.speed || 0.9, dir: 1 }
+      });
     });
     state.spikes = (def.spikes || []).map(function (s) {
       return { x: s.x, w: s.w, trigger: s.trigger, state: 'idle', t: 0, rise: 0 };
+    });
+    state.walls = (def.walls || []).map(function (w) {
+      return { x: w.x, y: FLOOR_Y - w.h, w: w.w, h: w.h, trigger: w.trigger, state: 'idle', rise: 0 };
     });
     state.ceilings = (def.ceilings || []).map(function (c) {
       return { x: c.x, y: c.y, w: c.w, h: c.h, homeY: c.y, state: 'idle', t: 0, vy: 0 };
@@ -746,7 +847,7 @@ body.muted .mute .mute-off { display: inline; }
       var s = state.solids[i];
       if (s.type !== 'fall') continue;
       if (s.state === 'idle') {
-        if (p.onGround && p.groundSolid === s) { s.state = 'shake'; s.t = 12; audio.pop(); }
+        if (p.onGround && p.groundSolid === s) { s.state = 'shake'; s.t = 3; audio.pop(); }
       } else if (s.state === 'shake') {
         s.t--;
         if (s.t <= 0) { s.state = 'falling'; s.vy = 1; audio.thud(); }
@@ -763,7 +864,7 @@ body.muted .mute .mute-off { display: inline; }
     for (var i = 0; i < state.spikes.length; i++) {
       var s = state.spikes[i];
       if (s.state === 'idle') {
-        if (p.x + p.w > s.trigger[0] && p.x < s.trigger[1]) { s.state = 'warn'; s.t = 9; audio.pop(); }
+        if (p.x + p.w > s.trigger[0] && p.x < s.trigger[1]) { s.state = 'warn'; s.t = 2; audio.pop(); }
       } else if (s.state === 'warn') {
         s.t--;
         if (s.t <= 0) { s.state = 'up'; s.t = 8; }
@@ -779,9 +880,11 @@ body.muted .mute .mute-off { display: inline; }
         s.t--;
         if (s.t <= 0) { s.state = 'done'; s.rise = 0; }
       }
-      if (s.rise > 0.45) {
+      if (s.rise > 0.35) {
         var hgt = 34 * s.rise;
-        var box = { x: s.x + 4, y: FLOOR_Y - hgt, w: s.w - 8, h: hgt };
+        var box = s.dir === 'down'
+          ? { x: s.x + 4, y: 0, w: s.w - 8, h: hgt }
+          : { x: s.x + 4, y: FLOOR_Y - hgt, w: s.w - 8, h: hgt };
         if (rectsOverlap(p, box)) killPlayer();
       }
     }
@@ -792,7 +895,7 @@ body.muted .mute .mute-off { display: inline; }
     for (var i = 0; i < state.ceilings.length; i++) {
       var c = state.ceilings[i];
       if (c.state === 'idle') {
-        if (p.x + p.w > c.x - 45 && p.x < c.x + c.w + 45) { c.state = 'shake'; c.t = 18; audio.pop(); }
+        if (p.x + p.w > c.x - 45 && p.x < c.x + c.w + 45) { c.state = 'shake'; c.t = 5; audio.pop(); }
       } else if (c.state === 'shake') {
         c.t--;
         if (c.t <= 0) { c.state = 'falling'; c.vy = 2; audio.thud(); }
@@ -837,6 +940,52 @@ body.muted .mute .mute-off { display: inline; }
     }
   }
 
+  function updateMoving() {
+    var p = state.player;
+    for (var i = 0; i < state.solids.length; i++) {
+      var s = state.solids[i];
+      if (!s.moving) continue;
+      var before = s.x;
+      s.x += s.moving.dir * s.moving.speed;
+      if (s.x > s.moving.baseX + s.moving.max) { s.x = s.moving.baseX + s.moving.max; s.moving.dir = -1; }
+      if (s.x < s.moving.baseX + s.moving.min) { s.x = s.moving.baseX + s.moving.min; s.moving.dir = 1; }
+      if (p.onGround && p.groundSolid === s) p.x += s.x - before;
+    }
+  }
+
+  function updateWalls() {
+    var p = state.player;
+    for (var i = 0; i < state.walls.length; i++) {
+      var w = state.walls[i];
+      if (w.state === 'idle') {
+        if (p.x + p.w > w.trigger[0] && p.x < w.trigger[1]) {
+          w.state = 'up';
+          w.rise = 1;
+          state.shake = Math.max(state.shake, 7);
+          burst(w.x + w.w / 2, FLOOR_Y, 10, '#c3cbdd', 4);
+          audio.thud();
+          var box = { x: w.x, y: w.y, w: w.w, h: w.h };
+          if (rectsOverlap(p, box)) killPlayer();
+        }
+      }
+    }
+  }
+
+  function updateDoorEscape() {
+    var d = state.door, p = state.player;
+    if (!d.visible || d.locked || !LEVELS[state.levelIndex].doorRuns) return;
+    var dist = Math.abs((p.x + p.w / 2) - (d.x + d.w / 2));
+    if (dist < 78 && (d.escapes || 0) < 2) {
+      d.escapes = (d.escapes || 0) + 1;
+      var shift = (p.x < d.x ? 1 : -1) * 150;
+      d.x = clamp(d.x + shift, 20, W - d.w - 20);
+      state.banner = { text: 'الباب بيجري 😂', t: 95 };
+      state.shake = Math.max(state.shake, 5);
+      burst(d.x + d.w / 2, d.y + d.h / 2, 16, '#9ad7ff', 5);
+      audio.pop();
+    }
+  }
+
   function updateFlipZones() {
     var p = state.player;
     for (var i = 0; i < state.flipZones.length; i++) {
@@ -854,7 +1003,16 @@ body.muted .mute .mute-off { display: inline; }
 
   function checkDoor() {
     if (!state.door.visible) return;
-    if (rectsOverlap(state.player, state.door)) completeLevel();
+    if (!rectsOverlap(state.player, state.door)) return;
+    if (state.levelIndex === LEVELS.length - 1 && !state.fakeWinDone) {
+      state.fakeWinDone = true;
+      state.phase = 'fakewin';
+      state.phaseT = 0;
+      audio.win();
+      burst(state.door.x + DOOR_W / 2, state.door.y + DOOR_H / 2, 40, '#ffe08a', 7);
+      return;
+    }
+    completeLevel();
   }
 
   function updateParticles() {
@@ -903,6 +1061,15 @@ body.muted .mute .mute-off { display: inline; }
       state.phaseT = Math.min(1, state.phaseT + STEP);
       return;
     }
+    if (state.phase === 'fakewin') {
+      state.phaseT += STEP;
+      if (state.phaseT >= 1.5) {
+        state.banner = { text: 'مش خلصت 😂', t: 130 };
+        state.totalDeaths++;
+        loadLevel(state.levelIndex, 'play');
+      }
+      return;
+    }
     if (state.phase !== 'play') return;
 
     updatePlayer();
@@ -911,6 +1078,9 @@ body.muted .mute .mute-off { display: inline; }
     updateCeilings();
     updateFakeDoors();
     updateFlipZones();
+    updateMoving();
+    updateWalls();
+    updateDoorEscape();
     checkDoor();
     if (state.player.y > H + 60) killPlayer();
   }
@@ -997,7 +1167,7 @@ body.muted .mute .mute-off { display: inline; }
   function drawSolids() {
     for (var i = 0; i < state.solids.length; i++) {
       var s = state.solids[i];
-      if (!s.solid) continue;
+      if (!s.solid && !s.ghost) continue;
       var ox = 0, oy = 0;
       if (s.state === 'shake') { ox = Math.sin(s.t * 2.4) * 3; oy = Math.cos(s.t * 3) * 2; }
 
@@ -1068,42 +1238,45 @@ body.muted .mute .mute-off { display: inline; }
   function drawSpikes() {
     for (var i = 0; i < state.spikes.length; i++) {
       var s = state.spikes[i];
-      if (s.rise <= 0.02) {
-        ctx.strokeStyle = 'rgba(20,14,32,0.55)';
-        ctx.lineWidth = 2;
-        for (var c = 0; c < 3; c++) {
-          var cxp = s.x + 10 + c * (s.w / 3);
-          ctx.beginPath();
-          ctx.moveTo(cxp, FLOOR_Y + 2);
-          ctx.lineTo(cxp + 5, FLOOR_Y + 7);
-          ctx.lineTo(cxp - 1, FLOOR_Y + 12);
-          ctx.stroke();
-        }
-        continue;
-      }
+      if (s.rise <= 0.02) continue;
       var hgt = 34 * s.rise;
       var n = 4, step = s.w / n;
-      var wob = s.state === 'warn' ? Math.sin(state.tick * 1.6) * 1.6 : 0;
-
-      ctx.fillStyle = 'rgba(0,0,0,0.4)';
-      ctx.fillRect(s.x, FLOOR_Y - 3, s.w, 5);
+      var down = s.dir === 'down';
+      var baseY = down ? 0 : FLOOR_Y;
+      var tipY = down ? hgt : FLOOR_Y - hgt;
 
       for (var k = 0; k < n; k++) {
-        var x0 = s.x + k * step + wob;
+        var x0 = s.x + k * step;
         ctx.beginPath();
-        ctx.moveTo(x0 + 1, FLOOR_Y);
-        ctx.lineTo(x0 + step / 2, FLOOR_Y - hgt);
-        ctx.lineTo(x0 + step - 1, FLOOR_Y);
+        ctx.moveTo(x0 + 1, baseY);
+        ctx.lineTo(x0 + step / 2, tipY);
+        ctx.lineTo(x0 + step - 1, baseY);
         ctx.closePath();
-        var sg = ctx.createLinearGradient(x0, FLOOR_Y - hgt, x0, FLOOR_Y);
-        sg.addColorStop(0, '#f2f7ff');
-        sg.addColorStop(1, '#9aa9c2');
+        var sg = ctx.createLinearGradient(x0, baseY, x0, tipY);
+        sg.addColorStop(0, down ? '#9aa9c2' : '#f2f7ff');
+        sg.addColorStop(1, down ? '#f2f7ff' : '#9aa9c2');
         ctx.fillStyle = sg;
         ctx.fill();
         ctx.strokeStyle = '#67748d';
         ctx.lineWidth = 2;
         ctx.stroke();
       }
+    }
+  }
+
+  function drawWalls() {
+    for (var i = 0; i < state.walls.length; i++) {
+      var w = state.walls[i];
+      if (w.state === 'idle') continue;
+      var g = ctx.createLinearGradient(0, w.y, 0, w.y + w.h);
+      g.addColorStop(0, '#9aa3b5');
+      g.addColorStop(1, '#4d5468');
+      ctx.fillStyle = g;
+      roundRect(ctx, w.x, w.y, w.w, w.h, 5);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
     }
   }
 
@@ -1412,13 +1585,13 @@ body.muted .mute .mute-off { display: inline; }
     ctx.fillStyle = 'rgba(30,6,10,0.35)';
     ctx.fillRect(0, 0, W, H);
 
-    panel(W / 2 - 210, H / 2 - 84, 420, 168);
+    panel(W / 2 - 230, H / 2 - 90, 460, 180);
     ctx.fillStyle = '#ff8f6b';
-    ctx.font = 'bold 40px "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif';
-    ctx.fillText('خدت مقلب 💀', W / 2, H / 2 - 14);
-    ctx.fillStyle = 'rgba(255,255,255,0.78)';
+    ctx.font = 'bold 44px "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif';
+    ctx.fillText('أحمد ضحك عليك 😂', W / 2, H / 2 - 16);
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
     ctx.font = '19px "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif';
-    ctx.fillText('بتحاول تاني…', W / 2, H / 2 + 26);
+    ctx.fillText(DEATH_LINES[(state.deaths - 1) % DEATH_LINES.length], W / 2, H / 2 + 24);
 
     // شريط انتظار
     var bw = 260;
@@ -1526,6 +1699,7 @@ body.muted .mute .mute-off { display: inline; }
     drawHills();
     drawSolids();
     drawSpikes();
+    drawWalls();
     drawCeilings();
     drawFakeDoors();
     drawDoor();
@@ -1546,7 +1720,7 @@ body.muted .mute .mute-off { display: inline; }
     if (state.phase === 'intro') drawIntroCard();
     if (state.phase === 'dying') drawDeathCard();
     if (state.phase === 'levelclear') drawClearCard();
-    if (state.phase === 'win') drawWinScreen();
+    if (state.phase === 'win' || state.phase === 'fakewin') drawWinScreen();
     ctx.restore();
   }
 
@@ -1667,6 +1841,7 @@ body.muted .mute .mute-off { display: inline; }
   }
 
   function restartGame() {
+    state.fakeWinDone = false;
     state.totalDeaths = 0;
     state.deaths = 0;
     loadLevel(0, 'intro');
@@ -1714,7 +1889,8 @@ body.muted .mute .mute-off { display: inline; }
         for (i = 0; i < state.spikes.length; i++) {
           var sp = state.spikes[i];
           var d = sp.x - (p.x + p.w);
-          if (d > -18 && d < 18) jump = true;
+          if ((sp.state === 'warn' || sp.state === 'up' || sp.state === 'hold') && d > -40 && d < 190) go = false;
+          if (sp.state === 'done' && d > 0 && d < 30) jump = true;
         }
         for (i = 0; i < state.solids.length; i++) {
           var s = state.solids[i];
