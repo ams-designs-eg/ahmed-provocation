@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>استفزاز أحمد سعيد</title>
-<meta name="description" content="لعبة منصات: وصّل نفسك للباب قبل ما الأرض والسقف والشوك يلعبوا معاك. أربع مراحل طويلة، فخاخ مستخبية، مجانية بالكامل.">
+<meta name="description" content="لعبة منصات: وصّل نفسك للباب قبل ما الأرض والسقف والشوك يلعبوا معاك. ثماني مراحل طويلة، فخاخ مستخبية، مجانية بالكامل.">
 <meta property="og:title" content="استفزاز أحمد سعيد">
 <meta property="og:description" content="لعبة منصات قصيرة: وصّل نفسك للباب قبل ما الأرض والسقف والشوك يلعبوا معاك.">
 <meta property="og:type" content="website">
@@ -308,7 +308,7 @@ body.muted .mute .mute-off { display: inline; }
     <div class="overlay" id="startScreen">
       <div class="vignette"></div>
       <div class="landing">
-        <p class="kicker">لعبة منصات · ٤ مراحل طويلة</p>
+        <p class="kicker">لعبة منصات · ٨ مراحل طويلة</p>
         <h1>استفزاز أحمد سعيد</h1>
         <p class="lead">وصّل نفسك للباب. الأرض والسقف والشوك مش هيساعدوك.</p>
         <button class="cta" id="startBtn">العب</button>
@@ -369,7 +369,7 @@ body.muted .mute .mute-off { display: inline; }
       runs.push({ x: x, w: runLen });
       x += runLen;
       var gap = 80 + Math.floor(rng() * 10);
-      if (rng() < 0.5) solids.push(['fall', x, 470, gap, 20]);
+      if (rng() < (opts.planks || 0.72)) solids.push(['fall', x, 470, gap, 20]);
       x += gap;
     }
     solids = solids.filter(function (sg) { return !(sg[1] + sg[3] > width - 300); });
@@ -384,18 +384,22 @@ body.muted .mute .mute-off { display: inline; }
       var px = run.x + 100 + Math.floor(rng() * (run.w - 180));
       var kind = Math.floor(rng() * 5);
       if (kind === 0) {
-        spikes.push({ x: px, w: 50, trigger: [px - 90, px - 10], dir: 'up' });
+        spikes.push({ x: px, w: 50, trigger: [px - 90, px - 10], dir: 'up', repeats: opts.repeats || 1 });
+        if (rng() < 0.45) walls.push({ x: px + 120, w: 24, h: 80, trigger: [px + 60, px + 120] });
       } else if (kind === 1) {
         walls.push({ x: px, w: 24, h: 70 + (rng() < 0.4 ? 20 : 0), trigger: [px - 60, px] });
       } else if (kind === 2) {
-        ceilings.push({ x: px, w: 110, y: 40, h: 100 });
+        ceilings.push({ x: px, w: 110, y: 40, h: 100, repeats: opts.repeats || 1 });
       } else if (kind === 3) {
         flipZones.push({ x: px, w: 60, duration: 90 });
       } else {
         solids.push(['ghost', px - 40, 380, 100, 22]);
+        if (rng() < 0.6) solids.push(['ghost', px + 70, 300, 80, 22]);
       }
       placed++;
     }
+    spikes.push({ x: width - 210, w: 50, trigger: [width - 330, width - 220], dir: 'up', repeats: 1 });
+    walls.push({ x: width - 400, w: 24, h: 90, trigger: [width - 470, width - 400] });
     if (opts.doors) {
       fakeDoors.push({ x: width - 560, y: 392, mode: 'tip' });
       fakeDoors.push({ x: width - 330, y: 392, mode: 'vanish' });
@@ -418,7 +422,11 @@ body.muted .mute .mute-off { display: inline; }
     buildLongLevel(11, 'الطريق الطويل', { width: 2400, traps: 9 }),
     buildLongLevel(29, 'الأرض بتخون', { width: 2800, traps: 12, moving: true }),
     buildLongLevel(47, 'الشوك والسقف', { width: 3100, traps: 15, moving: true }),
-    buildLongLevel(83, 'الخلطة الكبيرة', { width: 3400, traps: 18, doors: true, moving: true, doorRuns: true })
+    buildLongLevel(83, 'الخلطة الكبيرة', { width: 3400, traps: 18, doors: true, moving: true, doorRuns: true }),
+    buildLongLevel(101, 'أرض مش أرض', { width: 3600, traps: 20, moving: true, repeats: 2 }),
+    buildLongLevel(137, 'مصيدة', { width: 3800, traps: 22, moving: true, doors: true, repeats: 2, planks: 0.8 }),
+    buildLongLevel(173, 'متعة', { width: 4000, traps: 25, moving: true, doors: true, doorRuns: true, repeats: 2, planks: 0.85 }),
+    buildLongLevel(211, 'الجحيم الصغير', { width: 4200, traps: 28, moving: true, doors: true, doorRuns: true, repeats: 3, planks: 0.9 })
   ];
 
   // ======== عناصر الصفحة ========
@@ -595,13 +603,13 @@ body.muted .mute .mute-off { display: inline; }
       });
     });
     state.spikes = (def.spikes || []).map(function (s) {
-      return { x: s.x, w: s.w, trigger: s.trigger, state: 'idle', t: 0, rise: 0 };
+      return { x: s.x, w: s.w, trigger: s.trigger, state: 'idle', t: 0, rise: 0, repeats: s.repeats || 0 };
     });
     state.walls = (def.walls || []).map(function (w) {
       return { x: w.x, y: FLOOR_Y - w.h, w: w.w, h: w.h, trigger: w.trigger, state: 'idle', rise: 0 };
     });
     state.ceilings = (def.ceilings || []).map(function (c) {
-      return { x: c.x, y: c.y, w: c.w, h: c.h, homeY: c.y, state: 'idle', t: 0, vy: 0 };
+      return { x: c.x, y: c.y, w: c.w, h: c.h, homeY: c.y, state: 'idle', t: 0, vy: 0, repeats: c.repeats || 0 };
     });
     state.fakeDoors = (def.fakeDoors || []).map(function (d) {
       return { x: d.x, y: d.y, w: DOOR_W, h: DOOR_H, state: 'idle', t: 0, angle: 0 };
@@ -745,7 +753,7 @@ body.muted .mute .mute-off { display: inline; }
       var s = state.solids[i];
       if (s.type !== 'fall') continue;
       if (s.state === 'idle') {
-        if (p.onGround && p.groundSolid === s) { s.state = 'shake'; s.t = 3; audio.pop(); }
+        if (p.onGround && p.groundSolid === s) { s.state = 'shake'; s.t = 1; audio.pop(); }
       } else if (s.state === 'shake') {
         s.t--;
         if (s.t <= 0) { s.state = 'falling'; s.vy = 1; audio.thud(); }
@@ -762,7 +770,7 @@ body.muted .mute .mute-off { display: inline; }
     for (var i = 0; i < state.spikes.length; i++) {
       var s = state.spikes[i];
       if (s.state === 'idle') {
-        if (p.x + p.w > s.trigger[0] && p.x < s.trigger[1]) { s.state = 'warn'; s.t = 2; audio.pop(); }
+        if (p.x + p.w > s.trigger[0] && p.x < s.trigger[1]) { s.state = 'warn'; s.t = 0; audio.pop(); }
       } else if (s.state === 'warn') {
         s.t--;
         if (s.t <= 0) { s.state = 'up'; s.t = 8; }
@@ -776,7 +784,10 @@ body.muted .mute .mute-off { display: inline; }
       } else if (s.state === 'down') {
         s.rise = Math.max(0, s.rise - 1 / 8);
         s.t--;
-        if (s.t <= 0) { s.state = 'done'; s.rise = 0; }
+        if (s.t <= 0) {
+          s.rise = 0;
+          if (s.repeats > 0) { s.repeats--; s.state = 'idle'; } else { s.state = 'done'; }
+        }
       }
       if (s.rise > 0.35) {
         var hgt = 34 * s.rise;
@@ -793,7 +804,7 @@ body.muted .mute .mute-off { display: inline; }
     for (var i = 0; i < state.ceilings.length; i++) {
       var c = state.ceilings[i];
       if (c.state === 'idle') {
-        if (p.x + p.w > c.x - 45 && p.x < c.x + c.w + 45) { c.state = 'shake'; c.t = 5; audio.pop(); }
+        if (p.x + p.w > c.x - 45 && p.x < c.x + c.w + 45) { c.state = 'shake'; c.t = 2; audio.pop(); }
       } else if (c.state === 'shake') {
         c.t--;
         if (c.t <= 0) { c.state = 'falling'; c.vy = 2; audio.thud(); }
@@ -813,7 +824,10 @@ body.muted .mute .mute-off { display: inline; }
         if (c.t <= 0) { c.state = 'retract'; audio.pop(); }
       } else if (c.state === 'retract') {
         c.y -= 7;
-        if (c.y <= c.homeY) { c.y = c.homeY; c.state = 'done'; }
+        if (c.y <= c.homeY) {
+          c.y = c.homeY;
+          if (c.repeats > 0) { c.repeats--; c.state = 'idle'; } else { c.state = 'done'; }
+        }
       }
     }
   }
