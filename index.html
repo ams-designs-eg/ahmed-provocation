@@ -105,25 +105,26 @@ body.muted .mute .mute-off { display: inline; }
 
 .pad {
   position: absolute;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
   display: flex;
-  gap: 12px;
+  gap: 8px;
   pointer-events: auto;
 }
 
-.pad-move { left: calc(env(safe-area-inset-left, 0px) + 14px); }
-.pad-act { right: calc(env(safe-area-inset-right, 0px) + 14px); }
+.pad-move { left: calc(env(safe-area-inset-left, 0px) + 8px); }
+.pad-act { right: calc(env(safe-area-inset-right, 0px) + 8px); }
 
 .btn {
   -webkit-appearance: none;
   appearance: none;
-  border: 2px solid rgba(255, 255, 255, .3);
-  background: rgba(12, 20, 38, .42);
+  border: 1px solid rgba(255, 255, 255, .22);
+  background: rgba(12, 20, 38, .30);
   color: #fff;
-  width: 62px;
-  height: 62px;
-  border-radius: 18px;
-  font-size: 24px;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  font-size: 18px;
+  opacity: .55;
   line-height: 1;
   display: flex;
   align-items: center;
@@ -138,12 +139,13 @@ body.muted .mute .mute-off { display: inline; }
 }
 
 .btn:active, .btn.held {
-  background: rgba(255, 255, 255, .26);
+  background: rgba(255, 255, 255, .3);
+  opacity: .95;
   transform: translateY(1px);
 }
 
-.btn-jump { width: 74px; height: 74px; font-size: 26px; }
-.btn-small { width: 48px; height: 48px; font-size: 19px; align-self: flex-end; opacity: .85; }
+.btn-jump { width: 54px; height: 54px; font-size: 20px; }
+.btn-small { width: 36px; height: 36px; font-size: 15px; align-self: flex-end; opacity: .45; }
 
 /* ---------- landing ---------- */
 .overlay {
@@ -449,8 +451,8 @@ body.muted .mute .mute-off { display: inline; }
     }
     return {
       name: name, hint: '', width: width,
-      spawn: { x: 220, y: 400 },
-      door: { x: width - 92, y: 392 },
+      spawn: { x: 320, y: 400 },
+      door: { x: width - 200, y: 392 },
       solids: solids, spikes: spikes, walls: walls, ceilings: ceilings,
       fakeDoors: fakeDoors, flipZones: flipZones, zones: zones, moving: moving,
       doorRuns: !!opts.doorRuns
